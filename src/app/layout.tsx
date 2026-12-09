@@ -7,14 +7,14 @@ export const metadata: Metadata = {
   description:
     "Find doctors, book and manage appointments, follow your live queue, and consult online at Lanka Care Hospital.",
   robots: { index: true, follow: true },
-  alternates: { canonical: "/mediclinic-system.html" },
+  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     siteName: "MediChannel",
     title: "MediChannel · Lanka Care Hospital",
     description:
       "Find doctors, book appointments, follow your live queue and consult online.",
-    url: "/mediclinic-system.html",
+    url: "/",
   },
 };
 
