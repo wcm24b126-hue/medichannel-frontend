@@ -3761,7 +3761,7 @@
     if (!panel) {
       panel = document.createElement("section");
       panel.id = "public-notices-panel";
-      panel.className = "grid gap-5 py-2";
+      panel.className = "relative overflow-hidden grid gap-6 rounded-3xl border border-brand/20 bg-gradient-to-br from-[#eef8fb] via-white to-[#fff3ec] p-6 sm:p-8 shadow-sm";
       panel.setAttribute("aria-label", "Hospital notices");
 
       const header = el("div", "flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between");
@@ -3787,7 +3787,7 @@
 
       panel.append(header, status, list, pagination);
     } else {
-      panel.className = "grid gap-5 py-2";
+      panel.className = "relative overflow-hidden grid gap-6 rounded-3xl border border-brand/20 bg-gradient-to-br from-[#eef8fb] via-white to-[#fff3ec] p-6 sm:p-8 shadow-sm";
       panel.hidden = false;
       panel.style.display = "";
       const list = panel.querySelector("[data-public-notices-list]");
@@ -3845,6 +3845,37 @@
     return /([A-Za-z0-9])\1{29,}/.test(text);
   }
 
+  function createNoticeDocIcon() {
+    const box = el(
+      "span",
+      "hidden sm:grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-brand/15 bg-brand/10 text-brand-d"
+    );
+    box.setAttribute("aria-hidden", "true");
+    if (typeof document.createElementNS !== "function") return box;
+    const svgNS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("width", "18");
+    svg.setAttribute("height", "18");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "2");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    [
+      "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z",
+      "M14 2v6h6",
+      "M8 13h8",
+      "M8 17h5",
+    ].forEach((d) => {
+      const p = document.createElementNS(svgNS, "path");
+      p.setAttribute("d", d);
+      svg.appendChild(p);
+    });
+    box.appendChild(svg);
+    return box;
+  }
+
   function renderPublicNotices(notices) {
     const panel = ensurePublicNoticesPanel();
     if (!panel) return;
@@ -3863,7 +3894,7 @@
     if (!published.length) {
       if (status) {
         status.hidden = false;
-        status.className = "text-base sm:text-lg text-slate2";
+        status.className = "relative inline-flex w-fit items-center gap-2 rounded-full border border-brand/15 bg-white px-4 py-1.5 text-sm font-semibold text-slate2 shadow-sm";
         setLoadedStatus(status, 0, "notices", "No notices published yet.");
       }
       const emptyPagination = panel.querySelector("[data-public-notices-pagination]");
@@ -3873,7 +3904,7 @@
 
     if (status) {
       status.hidden = false;
-      status.className = "text-base sm:text-lg text-slate2";
+      status.className = "relative inline-flex w-fit items-center gap-2 rounded-full border border-brand/15 bg-white px-4 py-1.5 text-sm font-semibold text-slate2 shadow-sm";
       setLoadedStatus(
         status,
         published.length,
@@ -3884,7 +3915,7 @@
     published.forEach((notice) => {
       const card = el(
         "article",
-        "relative overflow-hidden rounded-lg border border-line bg-white shadow-sm transition-shadow hover:shadow-md"
+        "relative overflow-hidden rounded-2xl border border-line bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-md"
       );
 
       const accent = el(
@@ -3894,37 +3925,76 @@
       accent.setAttribute("aria-hidden", "true");
       card.append(accent);
 
+      const glow = el(
+        "span",
+        "pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-brand/5"
+      );
+      glow.setAttribute("aria-hidden", "true");
+      card.append(glow);
+
       const inner = el(
         "div",
-        "grid gap-3 py-5 pl-6 pr-5 sm:py-6 sm:pl-8 sm:pr-7"
+        "relative grid gap-3.5 py-5 pl-6 pr-5 sm:py-6 sm:pl-8 sm:pr-7"
       );
 
       const top = el(
         "div",
-        "flex flex-wrap items-start justify-between gap-x-4 gap-y-2"
+        "flex flex-wrap items-center justify-between gap-x-4 gap-y-2"
       );
       const badges = el("div", "flex flex-wrap items-center gap-2");
+      const officialBadge = el(
+        "span",
+        "inline-flex items-center gap-1.5 rounded-full bg-brand/10 px-3 py-1 text-xs font-bold text-brand-d"
+      );
+      const officialDot = el("span", "h-1.5 w-1.5 rounded-full bg-ok");
+      officialDot.setAttribute("aria-hidden", "true");
+      officialBadge.append(officialDot, "Official notice");
+      badges.append(
+        officialBadge,
+        el(
+          "span",
+          "inline-flex items-center rounded-full bg-peach/10 px-3 py-1 text-xs font-bold text-peach-d",
+          "Hospital bulletin"
+        )
+      );
 
       const publishedOn = formatNoticeDate(notice.publishedAt || notice.createdAt);
       const updatedOn = formatNoticeDate(notice.updatedAt);
       const dates = el(
         "div",
-        "ml-auto text-right text-xs leading-6 text-mute sm:text-sm"
+        "ml-auto flex flex-wrap items-center justify-end gap-2 text-xs font-semibold text-mute"
       );
-      if (publishedOn) dates.append(el("p", "", "Published: " + publishedOn));
+      if (publishedOn) {
+        dates.append(
+          el(
+            "p",
+            "inline-flex items-center rounded-lg border border-line bg-snow px-2.5 py-1",
+            "Published: " + publishedOn
+          )
+        );
+      }
       if (updatedOn && updatedOn !== publishedOn) {
-        dates.append(el("p", "", "Updated: " + updatedOn));
+        dates.append(
+          el(
+            "p",
+            "inline-flex items-center rounded-lg border border-line bg-snow px-2.5 py-1",
+            "Updated: " + updatedOn
+          )
+        );
       }
       top.append(badges, dates);
       inner.append(top);
 
-      inner.append(
+      const titleRow = el("div", "flex items-start gap-3");
+      titleRow.append(
+        createNoticeDocIcon(),
         el(
           "h3",
           "break-words text-xl font-bold leading-snug text-brand-d sm:text-[26px]",
           notice.title || "Hospital notice"
         )
       );
+      inner.append(titleRow);
 
       if (notice.body) {
         inner.append(
@@ -3938,31 +4008,42 @@
 
       const footer = el(
         "div",
-        "mt-1 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3"
+        "mt-1 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3.5"
       );
       const tags = el("div", "flex flex-wrap items-center gap-2");
       tags.append(
         el(
           "span",
-          "inline-flex items-center rounded px-2.5 py-1 text-xs font-semibold bg-brand/10 text-brand-d",
+          "inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold bg-brand/10 text-brand-d",
           "Hospital update"
         )
       );
       tags.append(
         el(
           "span",
-          "inline-flex items-center rounded bg-snow px-2.5 py-1 text-xs font-semibold text-slate2",
+          "inline-flex items-center rounded-full border border-line bg-snow px-3 py-1 text-xs font-semibold text-slate2",
           "Patients & visitors"
         )
       );
-      footer.append(
-        tags,
+      const authorChip = el(
+        "div",
+        "inline-flex items-center gap-2 rounded-full border border-line bg-snow px-3 py-1"
+      );
+      const avatar = el(
+        "span",
+        "grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-d text-xs font-bold text-white",
+        String(notice.createdByName || "Hospital administration").trim().charAt(0).toUpperCase() || "H"
+      );
+      avatar.setAttribute("aria-hidden", "true");
+      authorChip.append(
+        avatar,
         el(
           "p",
           "text-sm font-bold text-ink",
           "By " + String(notice.createdByName || "Hospital administration")
         )
       );
+      footer.append(tags, authorChip);
       inner.append(footer);
 
       card.append(inner);
@@ -3999,7 +4080,7 @@
     if (loadingPagination) loadingPagination.hidden = true;
     if (status) {
       status.hidden = false;
-      status.className = "text-base sm:text-lg text-slate2";
+      status.className = "relative inline-flex w-fit items-center gap-2 rounded-full border border-brand/15 bg-white px-4 py-1.5 text-sm font-semibold text-slate2 shadow-sm";
       setLoadingStatus(status, "Notices are loading…");
     }
   }
