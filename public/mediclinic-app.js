@@ -14425,6 +14425,66 @@
   const welcomeImage = document.querySelector('[data-view="welcome"] main figure');
   if (welcomeImage) welcomeImage.classList.add("mc-motion-hero-image");
 
+  (function setupHeroCarousel() {
+    if (!welcomeImage) return;
+    const slides = Array.from(welcomeImage.querySelectorAll("[data-hero-slide]"));
+    if (slides.length < 2) return;
+    const dots = Array.from(welcomeImage.querySelectorAll("[data-hero-dot]"));
+    const captionEl = welcomeImage.querySelector("[data-hero-caption] > span:last-child");
+    const captions = [
+      "In-person specialist care",
+      "Live clinic & queue desk",
+      "Online doctor consultations",
+    ];
+    let current = 0;
+    let timer = null;
+
+    function showSlide(nextIndex) {
+      current = ((nextIndex % slides.length) + slides.length) % slides.length;
+      slides.forEach((slide, idx) => {
+        slide.classList.toggle("is-active", idx === current);
+      });
+      dots.forEach((dot, idx) => {
+        dot.setAttribute("aria-pressed", idx === current ? "true" : "false");
+      });
+      if (captionEl && captions[current]) {
+        captionEl.textContent = captions[current];
+      }
+    }
+
+    function stopTimer() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      timer = setInterval(() => {
+        showSlide(current + 1);
+      }, 10000);
+    }
+
+    dots.forEach((dot, idx) => {
+      dot.addEventListener("click", () => {
+        showSlide(idx);
+        startTimer();
+      });
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") {
+        stopTimer();
+      } else {
+        startTimer();
+      }
+    });
+
+    showSlide(0);
+    startTimer();
+  })();
+
   // Signature CTA interactive hover and approach handler
   const ctaPrimary = document.querySelector(".mc-cta-primary");
   const ctaPulse = document.querySelector(".mc-cta-travel-pulse");
